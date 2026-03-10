@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Portfolio – Hero</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0a;
+      --surface: #111;
+      --accent: #e8ff47;
+      --accent2: #ff6b35;
+      --text: #f0ede6;
+      --muted: #555;
+      --border: #222;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Noise texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* ── NAV ── */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 3rem;
+      border-bottom: 1px solid var(--border);
+      opacity: 0;
+      animation: fadeDown 0.6s ease forwards 0.2s;
+    }
+
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.15em;
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    /* ── HERO ── */
+    .hero {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      padding: 0 3rem;
+      position: relative;
+    }
+
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 4rem 4rem 4rem 0;
+      border-right: 1px solid var(--border);
+    }
+
+    .hero-eyebrow {
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 0.5s;
+    }
+
+    .hero-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 8vw, 7rem);
+      line-height: 0.95;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      opacity: 0;
+      animation: fadeUp 0.7s ease forwards 0.7s;
+    }
+
+    .hero-name span {
+      color: var(--accent);
+      display: block;
+    }
+
+    /* The typewriter container */
+    .hero-role-wrap {
+      margin-top: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 1s;
+    }
+
+    .hero-role-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* This is the element our JS writes into */
+    #typewriter {
+      font-size: 1rem;
+      color: var(--accent2);
+      letter-spacing: 0.05em;
+      min-height: 1.5em;
+    }
+
+    /* The blinking cursor — pure CSS, no JS needed */
+    #typewriter::after {
+      content: '|';
+      animation: blink 0.75s step-end infinite;
+      color: var(--accent);
+      margin-left: 2px;
+    }
+
+    .hero-bio {
+      margin-top: 2.5rem;
+      font-size: 0.8rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 38ch;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 1.2s;
+    }
+
+    .hero-cta {
+      margin-top: 3rem;
+      display: flex;
+      gap: 1rem;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 1.4s;
+    }
+
+    .btn {
+      padding: 0.75rem 2rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 1px solid;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: transparent;
+      color: var(--accent);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--text);
+    }
+
+    /* ── HERO RIGHT ── */
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 4rem 0 4rem 4rem;
+      opacity: 0;
+      animation: fadeUp 0.7s ease forwards 1s;
+    }
+
+    .stats-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 2rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      margin-bottom: 3rem;
+    }
+
+    .stat-box {
+      background: var(--bg);
+      padding: 1.75rem;
+      transition: background 0.2s;
+    }
+
+    .stat-box:hover { background: var(--surface); }
+
+    .stat-number {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.8rem;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .stat-desc {
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 0.4rem;
+    }
+
+    /* Skills ticker */
+    .skills-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .skills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .skill-tag {
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      padding: 0.3rem 0.75rem;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      text-transform: uppercase;
+      transition: all 0.2s;
+      cursor: default;
+    }
+
+    .skill-tag:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ── FOOTER STRIP ── */
+    .footer-strip {
+      border-top: 1px solid var(--border);
+      padding: 1rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      opacity: 0;
+      animation: fadeUp 0.5s ease forwards 1.6s;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-right: 0.5rem;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(1.4); }
+    }
+
+    @media (max-width: 768px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-left { border-right: none; border-bottom: 1px solid var(--border); padding: 3rem 0; }
+      .hero-right { padding: 3rem 0; }
+      nav, .hero, .footer-strip { padding-left: 1.5rem; padding-right: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-logo">BrittanyDavis.dev</div>
+    <ul class="nav-links">
+      <li><a href="#">Work</a></li>
+      <li><a href="#">About</a></li>
+      <li><a href="#">Contact</a></li>
+    </ul>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-left">
+      <p class="hero-eyebrow">Available for hire · 2026</p>
+
+      <h1 class="hero-name">
+        Brittany<span>Davis.</span>
+      </h1>
+
+      <div class="hero-role-wrap">
+        <span class="hero-role-label">I am a →</span>
+        <!-- JS will type text into this element -->
+        <span id="typewriter"></span>
+      </div>
+
+      <p class="hero-bio">
+        I build fast, accessible, and thoughtfully designed software.
+        Passionate about clean code and solving real problems for real people.
+      </p>
+
+      <div class="hero-cta">
+        <a href="#" class="btn btn-primary">View My Work</a>
+        <a href="#" class="btn btn-secondary">Download CV</a>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <p class="stats-label">// by the numbers</p>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-number" id="stat-projects">0</div>
+          <div class="stat-desc">Projects Built</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-number" id="stat-commits">0</div>
+          <div class="stat-desc">Commits This Year</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-number" id="stat-years">0</div>
+          <div class="stat-desc">Years Coding</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-number" id="stat-coffee">0</div>
+          <div class="stat-desc">Cups of Coffee</div>
+        </div>
+      </div>
+
+      <p class="skills-label">// tech i work with</p>
+      <div class="skills-row" id="skills-row"></div>
+    </div>
+  </section>
+
+  <div class="footer-strip">
+    <span><span class="status-dot"></span>Open to new opportunities</span>
+    <span>Based in Wright City, MO, USA</span>
+    <span>© 2026</span>
+  </div>
+
+  <script>
+    // ============================================================
+    // PHASE 1: Variables, Arrays, Functions, setInterval
+    // ============================================================
+
+    // ARRAYS — ordered lists of values
+    // We store our roles in an array so we can loop through them
+    const roles = [
+      "JavaScript Developer",
+      "Frontend Engineer",
+      "Full-Stack Builder",
+      "Problem Solver",
+      "Creative Coder",
+      "Occasional Druid",
+      "UI/UX Designer"
+    ];
+
+    // Variables to track typewriter state
+    // let = can be reassigned later (unlike const)
+    let roleIndex = 0;       // which role we're currently typing
+    let charIndex = 0;       // how far through the current role we are
+    let isDeleting = false;  // are we typing forward or deleting?
+
+    // FUNCTIONS — reusable blocks of code
+    // This function handles one "tick" of the typewriter
+    function tick() {
+      // Access current role using bracket notation: array[index]
+      const currentRole = roles[roleIndex];
+
+      // Get the element from the DOM (we'll cover DOM in Phase 2)
+      const el = document.getElementById('typewriter');
+
+      if (isDeleting) {
+        // Shorten the displayed text by 1 character
+        // .slice(start, end) returns part of a string
+        el.textContent = currentRole.slice(0, charIndex - 1);
+        charIndex--;
+      } else {
+        // Grow the displayed text by 1 character
+        el.textContent = currentRole.slice(0, charIndex + 1);
+        charIndex++;
+      }
+
+      // If we've finished typing the full word, pause then start deleting
+      if (!isDeleting && charIndex === currentRole.length) {
+        setTimeout(() => { isDeleting = true; }, 1800);
+      }
+
+      // If we've deleted everything, move to the next role
+      if (isDeleting && charIndex === 0) {
+        isDeleting = false;
+        // % is the modulo operator — it wraps the index back to 0
+        // when we reach the end of the array
+        roleIndex = (roleIndex + 1) % roles.length;
+      }
+
+      // Schedule the next tick
+      // Typing is faster than deleting for a natural feel
+      const speed = isDeleting ? 60 : 100;
+      setTimeout(tick, speed);
+    }
+
+    // Start the typewriter after the page animations settle
+    setTimeout(tick, 1600);
+
+
+    // ============================================================
+    // ANIMATED COUNTERS
+    // A function that counts up a number over time
+    // ============================================================
+
+    // This function takes a target number and animates toward it
+    function animateCounter(elementId, target, duration) {
+      const el = document.getElementById(elementId);
+      const startTime = performance.now(); // current timestamp in ms
+
+      // requestAnimationFrame runs a function on every screen refresh (~60fps)
+      function update(currentTime) {
+        // How far through the animation are we? (0 to 1)
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+
+        // Math.floor rounds down to nearest integer
+        el.textContent = Math.floor(progress * target);
+
+        // Keep animating until progress reaches 1
+        if (progress < 1) {
+          requestAnimationFrame(update);
+        } else {
+          el.textContent = target; // ensure exact final value
+        }
+      }
+
+      requestAnimationFrame(update);
+    }
+
+    // Trigger counters after page loads
+    // Change these numbers to match your real stats!
+    setTimeout(() => {
+      animateCounter('stat-projects', 3, 1500);
+      animateCounter('stat-commits', 847, 2000);
+      animateCounter('stat-years', 1, 800);
+      animateCounter('stat-coffee', 412, 1800);
+    }, 1200);
+
+
+    // ============================================================
+    // DYNAMIC SKILL TAGS
+    // Using an array + loop to build HTML elements
+    // ============================================================
+
+    const skills = [
+      "JavaScript", "HTML", "CSS", "React",
+      "Node.js", "Git", "SQL"
+    ];
+
+    const skillsContainer = document.getElementById('skills-row');
+
+    // forEach loops over every item in an array
+    // The arrow function (item) => { } runs once per item
+    skills.forEach((skill) => {
+      // Create a new DOM element
+      const tag = document.createElement('span');
+      tag.className = 'skill-tag';
+      tag.textContent = skill;
+
+      // Append it to the container on the page
+      skillsContainer.appendChild(tag);
+    });
+
+  </script>
+</body>
+</html>
